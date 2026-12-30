@@ -1,0 +1,6 @@
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+Entry theorems checked by Lean.Environment.replay
+H6.Bounds.polynomial_envelope #[propext, Quot.sound, Classical.choice]
+H6.Bounds.polynomial_queries #[propext, Quot.sound, Classical.choice]
+Exit 0
+Local module count in this archive = 29

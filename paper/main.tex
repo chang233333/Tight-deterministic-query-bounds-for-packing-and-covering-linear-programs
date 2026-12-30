@@ -1,0 +1,483 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,textwidth=5.72in,textheight=8.32in,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor}
+\definecolor{ink}{RGB}{22,69,105}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\eps}{\varepsilon}
+\setlength{\emergencystretch}{2em}
+\linespread{1.06}
+\raggedbottom
+\clubpenalty=6000
+\widowpenalty=6000
+\hypersetup{pdftitle={Tight deterministic query bounds for packing and covering linear programs},pdfauthor={Shuming Chang}}
+\author{Shuming Chang\\[-0.1em]
+  \small\href{mailto:changsm@buaa.edu.cn}{\texttt{changsm@buaa.edu.cn}}}
+\date{}
+
+\title{Tight deterministic query bounds for\\packing and covering linear programs}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Tr}{\mathsf T}
+\newcommand{\rate}{\mathcal R}
+\begin{document}
+\maketitle
+\begin{abstract}
+How many products with a nonnegative matrix and its transpose suffice to certify a multiplicative approximation to a packing and covering pair? We prove that the deterministic query complexity in polynomial dimensions is
+\[
+ \Theta\left(\frac{\log^2(1/\eps)}
+ {\eps\,(\log\log(1/\eps))^2}\right).
+\]
+The upper bound holds in every fixed polynomial dimension range. For every fixed exponent greater than two, the corresponding range contains strictly positive square matrices attaining the lower bound. The algorithm controls large column loads by repairing a power moment. Each repair also pays for an increment to the covering solution. In the lower bound, different groups of columns reach their largest admissible values at different times. A single distribution on their surviving coordinates has the same payoff throughout the construction.
+\end{abstract}
+
+\noindent\textbf{Keywords}\quad positive linear programming, packing and covering, matrix games, oracle complexity, matrix--vector products, deterministic lower bounds
+
+\section{Introduction}
+
+Let $A\in\R_+^{m\times n}$ have no zero row or column. A product query supplies either $Ay$ or $A^\Tr x$ for a vector of the algorithm's choice. The task is to find probability vectors $u\in\Delta_m$ and $v\in\Delta_n$ with
+\begin{equation}\label{eq:target}
+ \max_j (A^\Tr u)_j\le (1+\eps)\min_i(Av)_i .
+\end{equation}
+Write $\alpha=\max_j(A^\Tr u)_j$ and $\beta=\min_i(Av)_i$. Then $u/\alpha$ packs against $A^\Tr$ with unit capacities and $v/\beta$ covers the rows of $A$ to level one. Their objective ratio is $\alpha/\beta$.
+
+Diakonikolas and Kornowski~\cite[Theorems 3.1 and 4.1]{DK} give an upper bound of $O(\log(2n)\log(2mn/\eps)/\eps)$ products and a lower bound of $\Omega(\log(1/\eps)/\eps)$ in polynomial dimensions. They ask for the dependence on the missing logarithm. We obtain a rate strictly between these bounds.
+
+\begin{theorem}\label{th:main}
+For $0<\eps<e^{-1}$ put
+\[
+ \rate(\eps)=\frac1\eps
+ \left(\frac{\log(1/\eps)}{\log\log(1/\eps)}\right)^2 .
+\]
+The following bounds hold for all sufficiently small positive $\eps$.
+\begin{enumerate}
+\item For every fixed $c>0$, one can solve~\eqref{eq:target} deterministically using $O_c(\rate(\eps))$ products whenever $m,n\le(2/\eps)^c$.
+\item For every fixed $c>2$, there is a dimension $s\le(2/\eps)^c$ in which any deterministic algorithm that solves~\eqref{eq:target} on all strictly positive $s\times s$ matrices requires $\Omega_c(\rate(\eps))$ rounds. In each round it may submit two arbitrary real vectors simultaneously and obtain both products.
+\end{enumerate}
+\end{theorem}
+
+A single product can be obtained in one simultaneous round by setting the unused vector to zero. Conversely, two products simulate a simultaneous round. Thus the theorem gives the same order for the two cost conventions. The worst case is taken over the specified range of dimensions. For a fixed small dimension one can always read the matrix in $\min(m,n)$ products.
+
+\paragraph{The two logarithmic scales.}
+Consider a sequence of hidden directions in a block of coordinates. Suppose each step preserves roughly a $1-1/d$ fraction of the available row coordinates. A block of length $\ell$ then needs a logarithmic dimension budget of order $\ell/d$ on the row side. To keep column directions orthogonal to the queries, a large positive endpoint can cost order $\log d$ in that same budget at each step. We arrange for each column group to experience only $O(d\log d)$ such steps. Balancing $\ell/d$ against $d\log^2 d$ gives $\ell$ of order the square of the logarithmic dimension budget divided by the square of its logarithm.
+
+The difficulty is to use the changing endpoints to certify a \emph{single} game value. A distribution that follows the largest endpoint can change with the slot and fail to telescope along the hidden directions. We choose the weights of all the groups in advance. The terms that disappear at one slot are exactly offset by growth in the remaining groups. Section~\ref{sec:lower} uses this identity to construct one positive matrix for the entire transcript.
+
+On the algorithmic side, a high column load triggers a correction. A power of the loads concentrates the correction on expensive columns. Its degree costs a factor of order $\log n/\log\log n$ in the bound on the increase of the moment, while the drop per correction saves a further factor of order $\log\log n$. Section~\ref{sec:upper} establishes the resulting product count and proves that the correction mass can be used in the final certificate.
+
+\subsection{Related work}
+
+Fractional packing algorithms have long used prices to guide the choice of a new solution component~\cite{PST,GK,Fleischer}. The iteration lower bound of Klein and Young~\cite{Klein} concerns Dantzig--Wolfe optimization, where a call optimizes a linear objective over a specified set. A product query here returns a vector and may test a signed linear combination of all columns. Our lower bound allows the output to use any coordinates, including those that the algorithm never queried separately.
+
+Positive linear programming also has a long history of parallel approximation algorithms~\cite{LN,Young}. Work on explicit fractional packing and covering includes nearly linear running times~\cite{KY}, width-independent convergence~\cite{AO}, and common distributed iterations for the two problems~\cite{DO}. We count products and give the local work of the upper bound separately.
+
+The simplex formulation relates the problem to multiplicative weights in games~\cite{FS} and to prediction and correction methods for monotone operators~\cite{Nem}. Recent results on matrix--vector access to simplex games study deterministic lower bounds and algorithms for additive accuracy~\cite{KS,KOS}, as well as randomized lower bounds~\cite{WF}. Here the accuracy scales with the payoff itself. The lower construction starts from the cyclic blocks and neighboring differences of Diakonikolas and Kornowski~\cite[Section 4]{DK}. We change the bounds on the individual directions and the distribution used to certify the column payoff. The upper construction uses a rational predictor and a separate load correction.
+
+\subsection{Conventions}
+
+All logarithms are natural unless a base is indicated. Vectors are columns. We write $\one$ for a vector of ones, and $|x|=\sum_i x_i$ for a nonnegative vector. Scalar functions of vectors and products between vectors of the same size act coordinatewise. The oracle uses exact real arithmetic. Between calls the algorithm may compute arbitrary deterministic functions of its transcript.
+
+\section{A fixed distribution for a sequence of hidden directions}\label{sec:lower}
+
+We first prove a finite lower bound. We use $M$ blocks, each with $\ell+1$ slots. The parameters for an integer $b\ge1$ are
+\begin{equation}\label{eq:params}
+ d=2^b,\qquad W=db^2,\qquad \ell=d^2b^2,\qquad N=M(\ell+1).
+\end{equation}
+Let $S=(N+2)(\ell+2)2^{20W}$. There are $(\ell+1)S$ rows and as many columns per block.
+
+\begin{proposition}\label{prop:finite}
+For every integer $M\ge1$, each deterministic protocol using at most $N-1$ simultaneous rounds fails on some strictly positive square matrix of side $NS$ whenever $\eps<1/(36M)$.
+\end{proposition}
+
+\subsection{Column groups and their weights}
+
+Partition the columns in a block into groups $k=0,\ldots,\ell$ of size $S$. Write $p=d/(d+1)$. The upper endpoint for group $k$ at slot $t$ is
+\begin{equation}\label{eq:profile}
+ a_{tk}=
+ \begin{cases}p^{k-t}H_k & t\le k,\\ 0 & t>k,\end{cases}
+ \qquad
+ H_k=\begin{cases}\min\{p^{-k},d^2\}& k<\ell,\\
+                       1 & k=\ell.\end{cases}
+\end{equation}
+The initial and final endpoints are at most one. Consecutive endpoints satisfy $d a_{t+1,k}\le(d+1)a_{tk}$. Each group can therefore reach a large endpoint gradually, and drops to zero just after its peak.
+
+\begin{lemma}\label{lem:weights}
+There are fixed probabilities $\pi_0,\ldots,\pi_\ell$ and a number $\sigma\ge1/4$ with $\sum_k\pi_k a_{tk}=\sigma$ for every $t$.
+\end{lemma}
+\begin{proof}
+Take $w_\ell=1$ and $w_k=(1-p)/H_k$ for $k<\ell$. At each slot
+\begin{equation}\label{eq:constant}
+ \sum_k w_k a_{tk}
+    =(1-p)\sum_{j=0}^{\ell-t-1}p^j+p^{\ell-t}=1 .
+\end{equation}
+The last group supplies the missing geometric tail, including the entire sum at $t=\ell$. Since $1/H_k\le p^k+d^{-2}$ for $k<\ell$,
+\[
+ \sum_k w_k\le 1+(1-p)\left(\frac1{1-p}+\frac{\ell}{d^2}\right)
+   =2+\frac{b^2}{d+1}\le4.
+\]
+The last inequality follows from $b^2\le 2\cdot2^b$, by checking $b=1,2,3$ and using $(1+1/b)^2<2$ thereafter. Set $\sigma=1/\sum_k w_k$ and $\pi_k=\sigma w_k$.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=.97\linewidth]{profiles.pdf}
+\caption{The endpoints and their weighted contributions for $d=4$, $\ell=64$. Each band in the lower panel sums the contributions of the indicated groups. The last group alone supplies the final slot. The total stays equal to one by~\eqref{eq:constant}.}
+\label{fig:profiles}
+\end{figure}
+
+\subsection{Choosing directions after a query}
+
+Order the slots first by block and then by their local index $t=0,\ldots,\ell$. Use $q=1,\ldots,N$ for the resulting global index. At each slot choose a column direction $h_q$. At each slot other than the last also choose a row direction $z_q$ for the edge from $q$ to $q+1$. Both directions vanish off the block of $q$.
+
+Write $x_q,y_q$ for the submitted row and column vectors. At slot $N$ take $y_N$ to be the column distribution in the output. A protocol stopping early can use zero queries in the remaining rounds while retaining its output. We choose $h_q$ orthogonal to $y_1,\ldots,y_q$ and $z_q$ orthogonal to $x_1,\ldots,x_q$.
+
+Each column group starts with all its coordinates available. At slot $t\le k$ choose a vertex of the box $[-1/d,a_{tk}]$ on its available coordinates, intersected with the column orthogonality equations and the equation that the coordinates sum to zero. Keep precisely the coordinates attaining $a_{tk}$. All other coordinates are set to zero at subsequent slots, and the whole group vanishes after $k$. Concatenating the groups gives $h_q$.
+
+The rows start with all coordinates of the block available. Use the same vertex rule with the row equations and the zero-sum equation. The interval is $[-d,1]$ for an edge within the block and $[-1,1]$ for an edge to the next block. Keep the coordinates attaining one. The sets used for these choices are compact polytopes containing zero.
+
+\begin{lemma}\label{lem:survive}
+In every block there is a row coordinate attaining one on every outgoing edge of that block. In each column group $k$ there is one coordinate attaining $a_{tk}$ for all $0\le t\le k$.
+\end{lemma}
+\begin{proof}
+Intersect $[-B,A]^s$, $A,B>0$, with at most $r$ homogeneous equations including the zero-sum equation. At a vertex at most $r$ coordinates lie strictly between the endpoints. Otherwise a nonzero kernel vector supported on the interior coordinates permits motion in both directions. If $s_+$ coordinates attain $A$, then the sum is at most $(s_++r)A-(s-s_+-r)B$. Hence
+\begin{equation}\label{eq:retain}
+ s_+\ge sB/(A+B)-r .
+\end{equation}
+We can take $r=N+1$ throughout. If $f_j=(A_j+B_j)/B_j$ in successive applications, induction gives at least $S/\prod_{i=1}^j f_i-j(N+1)$ survivors from an initial set of size at least $S$.
+
+For the rows the product is at most $2(1+1/d)^\ell$. For column group $k$ it equals
+\[
+ \prod_{j=0}^{k}(1+dH_kp^j).
+\]
+Put $R=4db$. The inequality $(1+1/d)^d\ge2$ gives $p^R\le d^{-4}$. Each of the first $R$ factors is at most $1+d^3\le2^{4b}$. Every remaining factor is at most $1+1/d$. Bernoulli's inequality gives
+\[
+ (1+1/d)^{-d/2}\ge 1-\frac{d}{2(d+1)}\ge\frac12.
+\]
+There are at most $2\ell$ remaining factors. The two portions of the product are bounded by $2^{16db^2}$ and $4^{2db^2}$, respectively. Thus $2^{20W}$ bounds both the row and column products. Substitution of $S$ into~\eqref{eq:retain} iterated at most $\ell+1$ times leaves a positive number of coordinates.
+\end{proof}
+
+\subsection{A positive matrix consistent with the transcript}
+
+Let $r_a$ and $c_a$ be the indicator vectors of the rows and columns in block $a$, with $c_{M+1}=c_1$. The matrix we seek is
+\begin{equation}\label{eq:matrix}
+ A=\frac1M\one(\one+h_1)^\Tr
+   +4\sum_{a=1}^M r_a(c_a+c_{a+1})^\Tr
+   +\sum_{q=1}^{N-1}z_q(h_{q+1}-h_q)^\Tr.
+\end{equation}
+The middle term offsets the negative entries in the last sum. A bound on the sum at a fixed entry is essential here. Bounding each rank-one term separately would introduce a factor of $\ell$.
+
+\begin{lemma}\label{lem:positive}
+The matrix in~\eqref{eq:matrix} is strictly positive. This also holds when the last sum is stopped after any prefix of edges.
+\end{lemma}
+\begin{proof}
+Consider two consecutive column values $a,a'$ at the same coordinate within a block. The selection rule gives
+\begin{equation}\label{eq:adjacent}
+ a,a'\ge-1/d,\qquad (d+1)a-da'\ge-2 .
+\end{equation}
+Indeed, a surviving coordinate has the upper endpoint at the first slot, so~\eqref{eq:profile} bounds its next value. Otherwise its next value is zero. The first and last slots of each block have all coordinates of absolute value at most one.
+
+Fix a row in block $i$. On the internal edges its entries in $z_q$ form a string of ones, followed by at most one value different from one, followed by zeros. For a column in the same block let $a_0$ be its first value. If the first exceptional row value $z$ occurs on an internal edge with column values $a,a'$, the total contribution is
+\[
+ a-a_0+z(a'-a).
+\]
+At $z=1$ this is at least $-2$, and at $z=-d$ it is at least $-3$ by~\eqref{eq:adjacent}. Linearity covers the entire interval. There is no subsequent contribution in this row.
+
+If instead all internal edges have value one in this row, the total for a column in block $i$ is $(1-z)a_\ell-a_0$, where $z\in[-1,1]$ is the outgoing value, or zero in the final block. This is at least $-3$. For a column in the next block the outgoing edge contributes at least $-1$. If the prefix ends inside a block before either event, the sum telescopes to the current column value minus $a_0$, at least $-2$.
+
+No other blocks contribute to the last sum in this row. The middle term supplies four on each of the two relevant blocks. If $M=1$, it supplies eight on the only block and there is no outgoing edge. The first term has every entry at least $1/(2M)$, which proves the assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:transcript}
+There is a choice of all the directions satisfying the vertex rules for which the protocol makes exactly the prescribed queries and returns the prescribed output on the final matrix $A$.
+\end{lemma}
+\begin{proof}
+After receiving query $t$, choose $h_t$ and $z_t$ by the rules above. Respond with the products of the prefix matrix $A_t$ given by~\eqref{eq:matrix} with edges $q<t$. This prefix includes the newly determined $h_t$ on the preceding edge. At $t=1$ it uses $h_1$ in the first term. Each answer is therefore available when needed.
+
+For every $q\ge t$ the future edge uses $z_q^\Tr x_t=0$ and $h_q^\Tr y_t=h_{q+1}^\Tr y_t=0$. All completions thus have $A^\Tr x_t=A_t^\Tr x_t$ and $Ay_t=A_ty_t$. After the last answer, use the protocol's column output in selecting $h_N$. Determinism now gives the identical transcript on $A$, by induction over the rounds.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:finite}]
+Use the matrix from Lemmas~\ref{lem:positive} and~\ref{lem:transcript}. Put mass $1/M$ on one surviving row in each block. Denote the resulting distribution by $\bar u$. In every block put mass $\pi_k/M$ on one surviving coordinate of each column group $k$, giving $\bar v$. Lemmas~\ref{lem:weights} and~\ref{lem:survive} imply
+\[
+ z_q^\Tr\bar u=1/M,\qquad h_q^\Tr\bar v=\sigma/M
+\]
+for every respective direction. The edge sum telescopes against $\bar u$ and vanishes against $\bar v$. Including the two other terms gives
+\begin{equation}\label{eq:payoff}
+ A^\Tr\bar u=(9\one+h_N)/M,\qquad
+ A\bar v=(9+\sigma/M)\one/M.
+\end{equation}
+For the actual output $u,v$, the last direction has $h_N^\Tr v=0$. Thus
+\[
+ \max_j(A^\Tr u)_j\ge u^\Tr A\bar v=\frac{9+\sigma/M}{M},
+ \qquad
+ \min_i(Av)_i\le\bar u^\Tr Av=\frac9M .
+\]
+The ratio is at least $1+1/(36M)$. This comparison uses both output vectors directly and permits unrestricted deterministic local computation.
+\end{proof}
+
+\subsection{Choosing the dimension}\label{sec:size}
+
+For $0<\eps\le1/144$ take $M=\lfloor1/(72\eps)\rfloor$. Then
+$1/(144\eps)\le M\le1/(72\eps)$, and the preceding ratio is at least $1+2\eps$. The required side satisfies
+\begin{equation}\label{eq:size}
+ NS=M(\ell+1)\bigl(M(\ell+1)+2\bigr)(\ell+2)2^{20W}
+ \le M^2\,2^{48W}.
+\end{equation}
+For example, $\ell=dW\le2^{2W}$, $\ell+2\le2^{6W}$ and
+$M(\ell+1)+2\le M2^{16W}$ suffice.
+
+Fix $c>2$ and choose an integer $r\ge1$ with $1/r\le c-2$.
+Take the largest even $b\ge4$ such that $2^{48rW}\le M$. Such a $b$ exists for all sufficiently small $\eps$. Increasing $b$ by two multiplies $W$ by $4(1+2/b)^2\le 10$, so
+\[
+ 48rW\le\log_2 M <480rW .
+\]
+By~\eqref{eq:size}, $NS\le M^{2+1/r}\le (1/\eps)^c$. Also $\log_2 W=b+2\log_2 b$, whence $W=\Theta_c(\log(1/\eps))$ and $b=\Theta_c(\log\log(1/\eps))$. The exact identity $\ell=W^2/b^2$ gives $N=\Theta_c(\rate(\eps))$. Proposition~\ref{prop:finite} proves the lower bound in Theorem~\ref{th:main}.
+
+\section{A power moment for large column loads}\label{sec:upper}
+
+Fix $0<\eps\le1$. The algorithm maintains positive vectors $x,y$ and accumulates nonnegative vectors $P,C$. A regular step adds mass to both accumulators. A repair adds only to $C$. We will show that the mass lost by $x$ during a repair covers the whole increment to $C$.
+
+\subsection{Parameters and updates}
+
+Let $B=\lceil\log_2 n\rceil$ and set
+\[
+ k=\max\{2,\lfloor\tfrac14\log_2(\max\{1,B\})\rfloor\},
+ \quad r=2^k,\quad J=r^2,\quad D=1+\lceil B/k\rceil .
+\]
+Thus $r\ge4$ and $n\le r^{D-1}$. Define
+\begin{equation}\label{eq:budget}
+ \begin{aligned}
+ \eta&=\frac1{32J},& a&=\lceil\log_2(mnJ)\rceil,& b_0&=2B+4,\\
+ T&=\left\lceil\frac{2(a+b_0)}{\eps\eta}\right\rceil,
+ & H&=\eta T.&&
+ \end{aligned}
+\end{equation}
+Obtain $s=A\one$ with one product. Put $L=1/\min_i s_i$ and
+\[
+ x_{0,i}=\frac1{m s_i},\qquad y_{0,j}=\frac L n,\qquad P=C=0 .
+\]
+Initialize $x=x_0$ and $y=y_0$. We know $Ay_0=(L/n)s$. Moreover $(A^\Tr x_0)_j\le1$, so the first regular step needs no test product.
+
+Write $R(t)=(1-t/2)^{-2}$ for $t<2$. Start a regular step whenever $A^\Tr x\le J\one$ and fewer than $T$ regular steps have been performed. Compute
+\begin{equation}\label{eq:update}
+ \begin{aligned}
+ s_0&=\eta(\one-Ay), & p&=xR(s_0), & G&=A^\Tr p,\\
+ h&=\eta(G-\one), & w&=yR(h),\\
+ t&=\eta(\one-Aw), & x'&=xR(t).
+ \end{aligned}
+\end{equation}
+Replace $(P,C)$ by $(P+\eta p,C+\eta w)$ and $(x,y)$ by $(x',w)$. Cache $Aw$ and query $g=A^\Tr x'$. The three products in this step give $G,Aw,g$.
+
+While $\max_j g_j>J$, repair the loads. Compute
+\begin{equation}\label{eq:repair}
+ F=\sum_j g_j^D,\qquad v_j=g_j^D/F,\qquad z=Av .
+\end{equation}
+Choose $\alpha>0$ such that
+\begin{equation}\label{eq:clip}
+ \sum_i x_i\min\{z_i,1/\alpha\}=2.
+\end{equation}
+Add $\alpha v$ to $C$, replace $x_i$ by $x_i^+=x_i/(1+\alpha z_i)$ and query $g^+=A^\Tr x^+$. Use $g^+$ for the next test. A repair keeps $y$ and the cached product $Ay$ unchanged. It costs two products. Finish the repairs after the last regular step and return $P/|P|,C/|C|$.
+
+\subsection{A mass inequality for the regular step}
+
+The prediction $p$ uses $Ay$, while the new row variable uses $Aw$. The following estimate controls the discrepancy by the decrease available on the column side.
+
+\begin{lemma}\label{lem:mass}
+Under the entry condition $A^\Tr x\le J\one$, the updates in~\eqref{eq:update} are well defined and satisfy
+\begin{equation}\label{eq:energy}
+ |x'|+|w|\le |x|+|y|+\eta(|p|-|w|).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Since $s_0,t\le\eta\one$, we have $p\le3x/2$ and $G\le3J\one/2$. Consequently $|h_j|\le1/16$. On this interval $R(h_j)\ge3/4$ and $(R(h_j)-1)^2\le2h_j^2$, as follows by substituting the rational expression for $R$.
+
+For row $i$ put $S_i=(Ay)_i$, $D_i=1-s_{0,i}/2$ and $E_i=1-t_i/2$. The inequality $w\ge3y/4$ gives $E_i\ge3D_i/4$. We also have
+\[
+ D_i^2=\big(1-\eta/2+\eta S_i/2\big)^2
+       \ge 2(1-\eta/2)\eta S_i\ge\eta S_i.
+\]
+Using $x_i=x'_i(1-t_i/2)^2$ and completing the square yields
+\begin{align*}
+ x'_i-x_i-p_i t_i
+   &=(x'_i-p_i)t_i-x'_it_i^2/4\\
+   &\le (x'_i-p_i)^2/x'_i\\
+   &=\frac{p_i(t_i-s_{0,i})^2}{4}
+       \left(\frac1{D_i}+\frac1{E_i}\right)^2
+    \le \frac{2p_i(t_i-s_{0,i})^2}{D_i^2}.
+\end{align*}
+Cauchy--Schwarz with weights $A_{ij}y_j$ gives
+\[
+ (t_i-s_{0,i})^2
+ \le \eta^2 S_i\sum_j A_{ij}y_j(R(h_j)-1)^2 .
+\]
+Sum over rows to bound the total remainder by
+\[
+ 4\eta\sum_j G_jy_j h_j^2
+ \le\frac3{16}\sum_j y_jh_j^2 .
+\]
+On the column side $w_j-y_j=w_jh_j-w_jh_j^2/4$. The last term absorbs the remainder since $w_j\ge3y_j/4$. Finally,
+$p^\Tr t+w^\Tr h=\eta(|p|-|w|)$ by cancellation of the two occurrences of $p^\Tr Aw$. This proves~\eqref{eq:energy}.
+\end{proof}
+
+\subsection{Existence and effect of a repair}
+
+\begin{lemma}\label{lem:repair}
+Whenever $\max_j g_j>J$, equation~\eqref{eq:clip} has a unique solution $\alpha>0$. After the repair,
+\begin{align}
+ 1\le v^\Tr g^+&\le 2,\qquad |x|-|x^+|\ge\alpha,\label{eq:debit}\\
+ F^+&\le (3/r)F,\qquad \max_j g_j^+\ge1,\label{eq:moment}
+\end{align}
+where $F^+=\sum_j(g_j^+)^D$.
+\end{lemma}
+\begin{proof}
+The total mass of columns with $g_j\le r$ is at most $nr^D/F$. The trigger gives $F>J^D=r^{2D}$, and $n\le r^{D-1}$. Thus these columns have mass less than $1/r$, and
+\[
+ x^\Tr z=v^\Tr g>r-1\ge3 .
+\]
+The function $b\mapsto\sum_i x_i\min\{z_i,b\}$ is continuous, starts at zero and increases strictly until it reaches $x^\Tr z$. Therefore it takes the value two at exactly one positive $b=1/\alpha$. More explicitly,
+\begin{equation}\label{eq:subsets}
+ \frac1\alpha=
+ \max_{\varnothing\ne I\subseteq[m]}
+ \frac{2-\sum_{i\notin I}x_i z_i}{\sum_{i\in I}x_i}.
+\end{equation}
+Indeed, the function is the minimum over $I$ of the expressions that use $b$ on $I$ and $z_i$ outside it. The empty set gives a constant above two. All other expressions reach two by the largest of their crossing points, with equality for at least one of them.
+
+For $z_i\ge0$,
+\[
+ \frac12\min\{z_i,1/\alpha\}
+ \le\frac{z_i}{1+\alpha z_i}
+ \le\min\{z_i,1/\alpha\}.
+\]
+Summing with weights $x_i$ bounds $(x^+)^\Tr z=v^\Tr g^+$ between one and two. Also $|x|-|x^+|=\alpha (x^+)^\Tr z$. This gives~\eqref{eq:debit}, and the lower bound on $v^\Tr g^+$ implies $\max_j g_j^+\ge1$.
+
+Since $x^+\le x$, every load decreases weakly. Ignore columns with $g_j=0$, which also satisfy $g_j^+=0$. Splitting at $r$ gives
+\[
+ \frac{F^+}{F}
+  =\sum_{j:g_j>0}v_j(g_j^+/g_j)^D
+  \le \frac1r+\sum_{j:g_j>r}v_j\,g_j^+/r
+  \le\frac3r .
+\]
+This proves~\eqref{eq:moment}.
+\end{proof}
+
+\begin{proposition}\label{prop:count}
+The algorithm terminates using at most
+\[
+ 1+3T+2\,\frac{\log n+2DH}{\log(r/3)}
+\]
+products.
+\end{proposition}
+\begin{proof}
+Use the potential $\log\max\{1,F\}$, initially at most $\log n$. Since $t_i\le\eta$ and $R(\eta)\le e^{2\eta}$, one regular step gives $x'\le e^{2\eta}x$. Its increase in potential is at most $2D\eta$. Each repair decreases the potential by at least $\log(r/3)$, since $F^+\ge1$ by Lemma~\ref{lem:repair}. The potential is nonnegative. Applying the estimate to every prefix precludes an infinite repair sequence and bounds all repairs by $(\log n+2DH)/\log(r/3)$. There is one initial product, three per regular step and two per repair.
+\end{proof}
+
+\subsection{Obtaining the two probability vectors}
+
+The two accumulators generally have different masses. The final column mass controls the loss from normalizing them separately.
+
+\begin{lemma}\label{lem:final}
+At termination both accumulators have positive mass and
+\[
+ \frac{\max_j(A^\Tr P)_j/|P|}{\min_i(AC)_i/|C|}
+ \le \frac{H+b_0}{H-a}\le 1+\eps .
+\]
+\end{lemma}
+\begin{proof}
+Let $x_f,y_f$ denote the final state, $Y=|y_f|$, and $Q=\max_j(A^\Tr P)_j$. Initially $|x_0|+|y_0|\le2L$. Adding~\eqref{eq:energy} over regular steps and~\eqref{eq:debit} over repairs gives
+\begin{equation}\label{eq:ledger}
+ Y+|C|\le 2L+|P|.
+\end{equation}
+Indeed, the increment $\alpha v$ to $C$ in a repair has mass $\alpha$, exactly the amount that the repair is guaranteed to release.
+
+The scalar inequalities $\log R(t)\ge t$ for $t<2$ and $\log(1+a')\le a'$ for $a'\ge0$ yield, coordinatewise,
+\begin{align*}
+ (AC)_i &\ge H-\log(x_{f,i}/x_{0,i})\ge H-a,\\
+ (A^\Tr P)_j &\le H+\log(y_{f,j}/y_{0,j})
+                   \le H+2B+\frac{Y}{nL}.
+\end{align*}
+For the first estimate, sum the row updates, including $-\log(1+\alpha z_i)$ at each repair. At termination $x_{f,i}s_i\le\sum_j(A^\Tr x_f)_j\le nJ$, so $x_{f,i}/x_{0,i}\le mnJ$. For the second estimate use $y_{0,j}=L/n$ and
+$\log(nY/L)=2\log n+\log(Y/(nL))$.
+
+The row with sum $1/L$ gives $|C|\ge(H-a)L$. Hence~\eqref{eq:ledger} implies $|P|\ge(H-a-2)L+Y$. Both masses are positive by~\eqref{eq:budget}. Since $H\ge2a+2B+4$,
+\[
+ QL\le(H+2B)L+Y\le2|P|.
+\]
+Moreover $|P|\le Ls^\Tr P\le nLQ$. Multiplying~\eqref{eq:ledger} by $Q$ and using the two estimates gives
+\begin{align*}
+ Q|C|&\le Q|P|+2QL-QY\\
+ &\le\left(H+2B+\frac{Y}{nL}\right)|P|+4|P|-QY\\
+ &\le (H+2B+4)|P|.
+\end{align*}
+Division by $|P|(H-a)$ proves the first claim. For the last inequality, $H\ge2(a+b_0)/\eps$ and $\eps\le1$ imply $\eps(H-a)\ge a+b_0$.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{th:main}]
+We have $H=O(\log(2mn)/\eps)$ and $J=O(1+\sqrt B)$. Also $D=O(1+B/k)$ and $\log(r/3)=\Omega(k)$ for $k\ge2$. Proposition~\ref{prop:count} therefore bounds the number of products by
+\begin{equation}\label{eq:asym}
+ O\left(\frac{\log(2mn)}{\eps}
+        \left(1+\frac{B}{\log^2(2+B)}\right)\right).
+\end{equation}
+Here the regular-step contribution is $O(HJ)$ and $\sqrt B=O(1+B/\log^2(2+B))$. For the repairs, one factor of $k$ in the denominator comes from the choice of $D$ and the other from the decrease of the potential. For $m,n\le(2/\eps)^c$, substituting $B=O_c(\log(1/\eps))$ into~\eqref{eq:asym} gives $O_c(\rate(\eps))$, since $B/\log^2(2+B)$ is increasing for all sufficiently large $B$. Lemma~\ref{lem:final} gives~\eqref{eq:target}.
+\end{proof}
+
+\section{Computational consequences}\label{sec:consequences}
+
+\subsection{Local arithmetic and explicit matrices}
+
+Formula~\eqref{eq:subsets} can be evaluated by sorting the $z_i$ and scanning their breakpoints. On each interval the indices with $z_i\ge b$ contribute $b\sum_{z_i\ge b}x_i$ and the rest contribute $\sum_{z_i<b}x_i z_i$. Prefix sums give the unique crossing in one scan, with either convention at ties. Integer powers in~\eqref{eq:repair} take $O(\log(2D))$ multiplications per column by repeated squaring.
+
+Let $U$ denote the actual number of repairs. In addition to the products and the integer parameter choices, the local work is
+\[
+ O\big((m+n)(1+T)+U(m\log(2m)+n\log(2D))\big)
+\]
+in the real arithmetic model. The live vectors and sorting workspace take $O(m+n)$ words. For an explicit sparse matrix, a product adds $O(m+n+\operatorname{nnz}(A))$ work. These estimates count exact arithmetic operations. All updates can use rational arithmetic on rational data.
+
+\subsection{A single logarithm does not suffice}
+
+Suppose the product count were bounded by $C\log(2mn)/\eps$ for all positive matrices. In a fixed polynomial envelope of exponent greater than two this would give $O(\log(1/\eps)/\eps)$ products. Theorem~\ref{th:main} exceeds this by a factor of order
+$\log(1/\eps)/(\log\log(1/\eps))^2$, which tends to infinity. The obstruction persists for algorithms with unrestricted arithmetic between products.
+
+\subsection{Larger prescribed dimensions}
+
+The lower bound extends to a specified larger square by duplicating rows and columns. For a matrix $A$ of side $s_0$ let $\rho,\kappa:[s]\to[s_0]$ be surjections and set $\widetilde A_{ij}=A_{\rho(i),\kappa(j)}$. A query to $\widetilde A$ is simulated by summing the input over the fibers of $\kappa$, querying $A$ and duplicating the output along $\rho$. The transpose uses the reverse roles. Aggregating each output distribution along the same fibers preserves both extreme payoffs in~\eqref{eq:target}.
+
+\begin{corollary}\label{cor:square}
+For fixed $\delta>0$, $s\ge(1/\eps)^{2+\delta}$ and all sufficiently small positive $\eps$, the deterministic worst-case complexity for matrices of side $s$ is
+\[
+ \Theta_\delta\left(\frac1\eps
+        \left(\frac{\log s}{\log\log s}\right)^2\right).
+\]
+\end{corollary}
+\begin{proof}
+The upper bound is~\eqref{eq:asym}. For the lower bound take $M$ as in Section~\ref{sec:size} and let $Z=\log_2(s/M^2)$. Then
+$\delta\log_2 s/(2+\delta)\le Z\le\log_2 s$. Take the largest even $b\ge4$ such that $48W\le Z$. This gives $W=\Theta_\delta(\log s)$ and $b=\Theta(\log\log s)$. The matrix of Proposition~\ref{prop:finite} fits by~\eqref{eq:size}. Duplication and the identity $\ell=W^2/b^2$ give the required dimension and round count.
+\end{proof}
+
+\subsection{Formal proof of the polynomial-dimension bound}
+
+The accompanying Lean development proves Theorem~\ref{th:main} in the two access models used here. Its upper tree has one continuation for each possible answer vector. Its lower protocol imposes equality of the next action whenever earlier answers agree. The two final probability vectors can depend on all the answers.
+
+The formal proof uses integer budgets on overlapping scales. For the lower bound it selects an even $b$ as in Section~\ref{sec:size}. For the upper bound it can select a different even index, with the same accuracy block $M$. This permits independent dimension exponents on the two sides. The formal expression for the clipping level is~\eqref{eq:subsets}. The sorting implementation above computes that level without enumerating the subsets. The entry theorem is \texttt{polynomial\_envelope} in the namespace \texttt{H6.Bounds}.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{AO} Z. Allen-Zhu and L. Orecchia. Nearly linear-time packing and covering LP solvers: achieving width-independence and $O(1/\eps)$-convergence. \emph{Mathematical Programming} 175 (2019), 307--353.
+\bibitem{DK} J. Diakonikolas and G. Kornowski. Nearly-tight oracle complexity of packing and covering linear programs. \href{https://arxiv.org/abs/2611.30805v1}{arXiv:2611.30805v1}, 2026.
+\bibitem{DO} J. Diakonikolas and L. Orecchia. Solving packing and covering LPs in $\widetilde O(1/\eps^2)$ distributed iterations with a single algorithm and simpler analysis. \href{https://arxiv.org/abs/1710.09002}{arXiv:1710.09002}, 2017.
+\bibitem{Fleischer} L. K. Fleischer. Approximating fractional multicommodity flow independent of the number of commodities. \emph{SIAM Journal on Discrete Mathematics} 13 (2000), 505--520.
+\bibitem{FS} Y. Freund and R. E. Schapire. Adaptive game playing using multiplicative weights. \emph{Games and Economic Behavior} 29 (1999), 79--103.
+\bibitem{GK} N. Garg and J. K\"onemann. Faster and simpler algorithms for multicommodity flow and other fractional packing problems. \emph{SIAM Journal on Computing} 37 (2007), 630--652.
+\bibitem{KOS} I. Karmarkar, L. O'Carroll and A. Sidford. Solving matrix games with near-optimal matvec complexity. \href{https://arxiv.org/abs/2601.02347v3}{arXiv:2601.02347v3}, 2026.
+\bibitem{Klein} P. Klein and N. E. Young. On the number of iterations for Dantzig--Wolfe optimization and packing-covering approximation algorithms. \emph{SIAM Journal on Computing} 44 (2015), 1154--1172.
+\bibitem{KS} G. Kornowski and O. Shamir. The oracle complexity of simplex-based matrix games. \href{https://arxiv.org/abs/2412.06990v4}{arXiv:2412.06990v4}, 2026.
+\bibitem{KY} C. Koufogiannakis and N. E. Young. A nearly linear-time PTAS for explicit fractional packing and covering linear programs. \emph{Algorithmica} 70 (2014), 648--674.
+\bibitem{LN} M. Luby and N. Nisan. A parallel approximation algorithm for positive linear programming. In \emph{STOC}, 1993, 448--457.
+\bibitem{Nem} A. Nemirovski. Prox-method with rate of convergence $O(1/t)$ for variational inequalities with Lipschitz continuous monotone operators and smooth convex-concave saddle point problems. \emph{SIAM Journal on Optimization} 15 (2004), 229--251.
+\bibitem{PST} S. A. Plotkin, D. B. Shmoys and {\'E}. Tardos. Fast approximation algorithms for fractional packing and covering problems. \emph{Mathematics of Operations Research} 20 (1995), 257--301.
+\bibitem{WF} W. Wu and C. Fang. Randomized matvec lower bounds for simplex-based matrix games. \href{https://arxiv.org/abs/2610.02095v2}{arXiv:2610.02095v2}, 2026.
+\bibitem{Young} N. E. Young. Sequential and parallel algorithms for mixed packing and covering. In \emph{FOCS}, 2001, 538--546.
+\end{thebibliography}
+\end{document}
